@@ -27,19 +27,22 @@
             <hr>
             @if(auth()->user()->role === 'admin')
                 <a href="{{ route('admin.dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-                <a href="{{ route('admin.users') }}"><i class="fas fa-users"></i> Kelola User</a>
-                <a href="{{ route('admin.monitoring') }}"><i class="fas fa-file-medical"></i> Data Monitoring</a>
-                <a href="{{ route('admin.consultations') }}"><i class="fas fa-comments"></i> Konsultasi</a>
+                <a href="{{ route('admin.doctors') }}"><i class="fas fa-user-md"></i> Manajemen Dokter</a>
+                <a href="{{ route('admin.patients') }}"><i class="fas fa-female"></i> Manajemen Pasien</a>
+                <a href="{{ route('admin.assignments') }}"><i class="fas fa-link"></i> Plotting Dokter-Pasien</a>
+                <a href="{{ route('admin.monitoring') }}"><i class="fas fa-file-medical"></i> Monitoring Sistem</a>
+                <a href="{{ route('admin.consultations') }}"><i class="fas fa-comments"></i> Laporan Konsultasi</a>
             @elseif(auth()->user()->role === 'dokter')
                 <a href="{{ route('doctor.dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-                <a href="{{ route('doctor.patients') }}"><i class="fas fa-procedures"></i> Daftar Pasien</a>
+                <a href="{{ route('doctor.patients') }}"><i class="fas fa-procedures"></i> Pasien Saya</a>
+                <a href="{{ route('doctor.follow_ups') }}"><i class="fas fa-calendar-check"></i> Jadwal Follow Up</a>
                 <a href="{{ route('doctor.consultations') }}"><i class="fas fa-comments"></i> Konsultasi</a>
             @elseif(auth()->user()->role === 'pasien')
                 <a href="{{ route('patient.dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
                 <a href="{{ route('patient.profile') }}"><i class="fas fa-user"></i> Profil</a>
                 <a href="{{ route('patient.monitoring') }}"><i class="fas fa-notes-medical"></i> Monitoring Kehamilan</a>
                 <a href="{{ route('patient.consultations') }}"><i class="fas fa-comments"></i> Konsultasi</a>
-                <a href="{{ route('patient.anc_schedule') }}"><i class="fas fa-calendar-alt"></i> Jadwal ANC</a>
+                <a href="{{ route('patient.follow_ups') }}"><i class="fas fa-calendar-check"></i> Jadwal Follow Up</a>
             @endif
         </div>
 

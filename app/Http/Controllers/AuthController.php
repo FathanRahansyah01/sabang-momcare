@@ -19,10 +19,16 @@ class AuthController extends Controller
     {
         $credentials = $request->validate([
             'email' => 'required|email',
-            'password' => 'required'
+            'password' => 'required',
+            'role' => 'required|in:admin,dokter,pasien'
         ]);
 
-        if (Auth::attempt($credentials)) {
+        if (Auth::attempt(['email' => $credentials['email'], 'password' => $credentials['password']])) {
+            if (Auth::user()->role !== $credentials['role']) {
+                Auth::logout();
+                return back()->withErrors(['role' => 'Role tidak sesuai dengan akun Anda.']);
+            }
+            
             $request->session()->regenerate();
             $role = Auth::user()->role;
             if ($role === 'admin') return redirect()->route('admin.dashboard');
@@ -44,16 +50,21 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users',
             'password' => 'required|min:6|confirmed',
+            'role' => 'required|in:dokter,pasien',
         ]);
 
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make($data['password']),
-            'role' => 'pasien', // default role
+            'role' => $data['role'],
         ]);
 
         Auth::login($user);
+
+        if ($user->role === 'dokter') {
+            return redirect()->route('doctor.dashboard');
+        }
 
         return redirect()->route('patient.dashboard');
     }

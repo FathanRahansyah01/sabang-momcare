@@ -1,7 +1,21 @@
 @extends('layouts.app')
 
 @section('content')
-<h2 class="mb-4">Dashboard Pasien</h2>
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Dashboard Pasien</h1>
+</div>
+
+@if(count($notifications) > 0)
+    <div class="mb-4">
+        @foreach($notifications as $notif)
+            <div class="alert alert-{{ $notif['type'] }} alert-dismissible fade show" role="alert">
+                <i class="fas fa-bell me-2"></i> {{ $notif['message'] }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endforeach
+    </div>
+@endif
+
 <div class="row">
     <div class="col-md-3 mb-4">
         <div class="card bg-danger text-white h-100">
@@ -38,20 +52,43 @@
 </div>
 
 <div class="row mt-4">
-    <div class="col-md-12">
-        <div class="card">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
             <div class="card-header bg-white">
-                <h5 class="mb-0"><i class="fas fa-calendar-check text-warning"></i> Jadwal ANC Mendatang</h5>
+                <h5 class="mb-0"><i class="fas fa-user-md text-primary"></i> Dokter Penanggung Jawab</h5>
             </div>
             <div class="card-body">
-                @if($ancSchedules->count() > 0)
+                @if($assignedDoctors->count() > 0)
+                    <div class="list-group list-group-flush">
+                        @foreach($assignedDoctors as $doc)
+                            <div class="list-group-item px-0">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ $doc->name }}</h6>
+                                </div>
+                                <p class="mb-1 text-muted small"><i class="fas fa-envelope"></i> {{ $doc->email }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="text-muted mb-0">Belum ada dokter penanggung jawab yang diplot untuk Anda.</p>
+                @endif
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-calendar-check text-warning"></i> Jadwal Follow Up Berikutnya</h5>
+            </div>
+            <div class="card-body">
+                @if($followUps->count() > 0)
                     <ul class="list-group list-group-flush">
-                        @foreach($ancSchedules as $schedule)
-                            @if(\Carbon\Carbon::parse($schedule->schedule_date)->isFuture())
-                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                        @foreach($followUps as $schedule)
+                            @if(\Carbon\Carbon::parse($schedule->follow_up_date)->isFuture() && $schedule->status == 'Scheduled')
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                                     <span>
-                                        <strong>{{ \Carbon\Carbon::parse($schedule->schedule_date)->format('d F Y') }}</strong><br>
-                                        <small class="text-muted">{{ $schedule->notes }}</small>
+                                        <strong>{{ \Carbon\Carbon::parse($schedule->follow_up_date)->format('d F Y') }}</strong><br>
+                                        <small class="text-muted">Dr. {{ $schedule->doctor->name ?? '-' }} | {{ $schedule->notes }}</small>
                                     </span>
                                     <span class="badge bg-primary rounded-pill">Mendatang</span>
                                 </li>
@@ -59,7 +96,7 @@
                         @endforeach
                     </ul>
                 @else
-                    <p class="text-muted mb-0">Belum ada jadwal ANC mendatang.</p>
+                    <p class="text-muted mb-0">Belum ada jadwal Follow Up mendatang.</p>
                 @endif
             </div>
         </div>

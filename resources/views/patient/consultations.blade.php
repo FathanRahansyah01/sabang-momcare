@@ -11,6 +11,15 @@
                 <form action="{{ route('patient.consultations.store') }}" method="POST">
                     @csrf
                     <div class="mb-3">
+                        <label>Pilih Dokter / Bidan</label>
+                        <select name="doctor_id" class="form-select" required>
+                            <option value="">Pilih Dokter...</option>
+                            @foreach($doctors as $doc)
+                                <option value="{{ $doc->id }}">{{ $doc->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-3">
                         <label>Pesan/Keluhan Anda</label>
                         <textarea name="message" class="form-control" rows="5" required placeholder="Tuliskan keluhan atau pertanyaan Anda disini..."></textarea>
                     </div>

@@ -9,6 +9,9 @@ use App\Models\Consultation;
 use App\Models\AncSchedule;
 use Illuminate\Support\Facades\Auth;
 
+use App\Models\FollowUpSchedule;
+use App\Models\User;
+
 class PatientController extends Controller
 {
     public function dashboard()
@@ -16,9 +19,27 @@ class PatientController extends Controller
         $user = Auth::user();
         $lastMonitoring = MonitoringRecord::where('user_id', $user->id)->orderBy('examination_date', 'desc')->first();
         $totalKonsultasi = Consultation::where('patient_id', $user->id)->count();
-        $ancSchedules = AncSchedule::where('user_id', $user->id)->orderBy('schedule_date', 'asc')->get();
+        $followUps = FollowUpSchedule::where('patient_id', $user->id)->with('doctor')->orderBy('follow_up_date', 'asc')->get();
+        $assignedDoctors = $user->assignedDoctors()->get();
 
-        return view('patient.dashboard', compact('user', 'lastMonitoring', 'totalKonsultasi', 'ancSchedules'));
+        // Notifikasi Jadwal
+        $notifications = [];
+        foreach($followUps as $schedule) {
+            if ($schedule->status == 'Scheduled') {
+                $notifications[] = ['type' => 'info', 'message' => 'Dokter telah membuat jadwal follow-up baru untuk Anda pada ' . \Carbon\Carbon::parse($schedule->follow_up_date)->format('d F Y')];
+            }
+            if ($schedule->status == 'Confirmed') {
+                $notifications[] = ['type' => 'success', 'message' => 'Jadwal Anda untuk ' . \Carbon\Carbon::parse($schedule->follow_up_date)->format('d F Y') . ' telah berhasil dikonfirmasi.'];
+            }
+            if ($schedule->status == 'Cancelled') {
+                $notifications[] = ['type' => 'danger', 'message' => 'Jadwal follow-up Anda pada ' . \Carbon\Carbon::parse($schedule->follow_up_date)->format('d F Y') . ' telah dibatalkan oleh dokter.'];
+            }
+            if (\Carbon\Carbon::parse($schedule->follow_up_date)->isTomorrow() && in_array($schedule->status, ['Scheduled', 'Viewed', 'Confirmed'])) {
+                $notifications[] = ['type' => 'warning', 'message' => 'Peringatan: Anda memiliki jadwal follow-up besok!'];
+            }
+        }
+
+        return view('patient.dashboard', compact('user', 'lastMonitoring', 'totalKonsultasi', 'followUps', 'assignedDoctors', 'notifications'));
     }
 
     public function profile()
@@ -71,17 +92,20 @@ class PatientController extends Controller
     public function consultations()
     {
         $consultations = Consultation::where('patient_id', Auth::id())->with('doctor')->orderBy('created_at', 'desc')->get();
-        return view('patient.consultations', compact('consultations'));
+        $doctors = User::where('role', 'dokter')->get(); // Daftar dokter yang tersedia
+        return view('patient.consultations', compact('consultations', 'doctors'));
     }
 
     public function storeConsultation(Request $request)
     {
         $request->validate([
+            'doctor_id' => 'required|exists:users,id',
             'message' => 'required|string',
         ]);
 
         Consultation::create([
             'patient_id' => Auth::id(),
+            'doctor_id' => $request->doctor_id,
             'message' => $request->message,
             'status' => 'pending',
         ]);
@@ -89,9 +113,29 @@ class PatientController extends Controller
         return redirect()->route('patient.consultations')->with('success', 'Konsultasi berhasil dikirim.');
     }
 
-    public function ancSchedule()
+    public function followUps()
     {
-        $schedules = AncSchedule::where('user_id', Auth::id())->orderBy('schedule_date', 'asc')->get();
-        return view('patient.anc_schedule', compact('schedules'));
+        $schedules = FollowUpSchedule::where('patient_id', Auth::id())->orderBy('follow_up_date', 'asc')->get();
+        
+        // Update status to Viewed automatically if it was Scheduled
+        foreach($schedules as $schedule) {
+            if ($schedule->status == 'Scheduled') {
+                $schedule->status = 'Viewed';
+                $schedule->save();
+            }
+        }
+
+        return view('patient.follow_ups', compact('schedules'));
+    }
+
+    public function confirmFollowUp($id)
+    {
+        $schedule = FollowUpSchedule::where('patient_id', Auth::id())->findOrFail($id);
+        if (in_array($schedule->status, ['Scheduled', 'Viewed'])) {
+            $schedule->status = 'Confirmed';
+            $schedule->save();
+            return back()->with('success', 'Jadwal berhasil dikonfirmasi.');
+        }
+        return back()->with('error', 'Status jadwal tidak dapat diubah.');
     }
 }

@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>Manajemen User</h2>
+    <h2>Manajemen Dokter / Bidan</h2>
     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal"><i class="fas fa-plus"></i> Tambah User</button>
 </div>
 
@@ -101,12 +101,10 @@
                         <label>Email</label>
                         <input type="email" name="email" class="form-control" required>
                     </div>
-                    <div class="mb-3">
+                    <div class="mb-3 d-none">
                         <label>Role</label>
                         <select name="role" class="form-select" required>
-                            <option value="admin">Admin</option>
-                            <option value="dokter">Dokter/Bidan</option>
-                            <option value="pasien" selected>Pasien</option>
+                            <option value="dokter" selected>Dokter</option>
                         </select>
                     </div>
                     <div class="mb-3">

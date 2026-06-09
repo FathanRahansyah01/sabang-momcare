@@ -35,9 +35,26 @@ class User extends Authenticatable
         return $this->hasMany(Consultation::class, 'patient_id');
     }
 
-    public function ancSchedules()
+    public function followUpSchedulesAsPatient()
     {
-        return $this->hasMany(AncSchedule::class);
+        return $this->hasMany(FollowUpSchedule::class, 'patient_id');
+    }
+
+    public function followUpSchedulesAsDoctor()
+    {
+        return $this->hasMany(FollowUpSchedule::class, 'doctor_id');
+    }
+
+    public function assignedDoctors()
+    {
+        return $this->belongsToMany(User::class, 'patient_doctor_assignments', 'patient_id', 'doctor_id')
+            ->withPivot('assigned_at');
+    }
+
+    public function assignedPatients()
+    {
+        return $this->belongsToMany(User::class, 'patient_doctor_assignments', 'doctor_id', 'patient_id')
+            ->withPivot('assigned_at');
     }
 
     /**
